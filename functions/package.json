@@ -1,0 +1,26 @@
+{
+  "name": "nichiroku-functions",
+  "private": true,
+  "description": "日録のメールリマインド（Cloud Functions for Firebase）",
+  "engines": {
+    "node": "22"
+  },
+  "main": "lib/index.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "deploy": "firebase deploy --only functions"
+  },
+  "dependencies": {
+    "dayjs": "^1.11.13",
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.0.0",
+    "nodemailer": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^6.4.17",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

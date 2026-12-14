@@ -6,6 +6,12 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  server: {
+    // 同じオリジンにして Cookie をそのまま使う
+    proxy: {
+      '/api': process.env.API_PROXY_TARGET ?? 'http://127.0.0.1:8000',
+    },
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

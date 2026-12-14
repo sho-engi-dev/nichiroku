@@ -82,7 +82,7 @@ export function useDataExport() {
   // 同じIDのデータは上書き（バックアップからの復元として振る舞う）
   const confirmImport = async () => {
     if (!user || !pendingImport) return
-    const uid = user.uid
+    const uid = String(user.userId)
     const base = Date.now()
     const writes: ((batch: WriteBatch) => void)[] = [
       ...pendingImport.tags.map(

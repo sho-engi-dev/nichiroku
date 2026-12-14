@@ -69,7 +69,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const creatingRef = useRef(new Set<string>())
-  const isLoading = user !== null && loadedUid !== user.uid && error === null
+  const isLoading = user !== null && loadedUid !== String(user.userId) && error === null
 
   useEffect(() => {
     if (!user) {
@@ -80,7 +80,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
     }
 
     setError(null)
-    const uid = user.uid
+    const uid = String(user.userId)
     const reportsQuery = query(reportsCollection(uid), orderBy("date", "desc"))
     const unsubscribe = onSnapshot(
       reportsQuery,
@@ -130,7 +130,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
       if (report.status !== "draft") continue
       const merged = mergeDoneSnapshots(report.done, buildDoneSnapshots(tasks, report.id))
       if (areDoneSnapshotsEqual(report.done, merged)) continue
-      updateDoc(reportDoc(user.uid, report.id), reportToUpdatePayload({ done: merged })).catch(() => {
+      updateDoc(reportDoc(String(user.userId), report.id), reportToUpdatePayload({ done: merged })).catch(() => {
         toast.error("日報の完了タスクを同期できませんでした。")
       })
     }
@@ -149,7 +149,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
       if (!user || isLoading) return
       if (hasReport(dateStr) || creatingRef.current.has(dateStr)) return
       creatingRef.current.add(dateStr)
-      const ref = reportDoc(user.uid, dateStr)
+      const ref = reportDoc(String(user.userId), dateStr)
       const payload = reportToCreatePayload(buildFreshDraft(dateStr))
       runTransaction(db, async (transaction) => {
         const snapshot = await transaction.get(ref)
@@ -169,7 +169,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
   const writeReport = useCallback(
     (dateStr: string, patch: Partial<Report>) => {
       if (!user || isLoading) return
-      const ref = reportDoc(user.uid, dateStr)
+      const ref = reportDoc(String(user.userId), dateStr)
       const write = hasReport(dateStr)
         ? updateDoc(ref, reportToUpdatePayload(patch))
         : runTransaction(db, async (transaction) => {
@@ -216,7 +216,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
   const deleteReport = useCallback(
     (dateStr: string) => {
       if (!user) return
-      deleteDoc(reportDoc(user.uid, dateStr)).catch(() => {
+      deleteDoc(reportDoc(String(user.userId), dateStr)).catch(() => {
         toast.error("日報を削除できませんでした。")
       })
     },
@@ -226,7 +226,7 @@ export function ReportsProvider({ children }: { children: ReactNode }) {
   const restoreReport = useCallback(
     (report: Report) => {
       if (!user) return
-      setDoc(reportDoc(user.uid, report.id), reportToCreatePayload(report)).catch(() => {
+      setDoc(reportDoc(String(user.userId), report.id), reportToCreatePayload(report)).catch(() => {
         toast.error("日報を元に戻せませんでした。")
       })
     },

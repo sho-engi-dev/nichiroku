@@ -1,10 +1,10 @@
 type DisplayNameSource = {
-  displayName: string | null
-  email: string | null
+  userName: string
+  email: string
 }
 
 export function getDisplayName(user: DisplayNameSource | null): string {
-  const displayName = user?.displayName?.trim()
-  if (displayName) return displayName
+  const userName = user?.userName.trim()
+  if (userName) return userName
   return user?.email ?? "ゲスト"
 }

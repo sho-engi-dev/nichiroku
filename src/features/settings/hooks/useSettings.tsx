@@ -39,7 +39,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [loadedUid, setLoadedUid] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const isLoading = user !== null && loadedUid !== user.uid && error === null
+  const isLoading = user !== null && loadedUid !== String(user.userId) && error === null
 
   useEffect(() => {
     if (!user) {
@@ -50,7 +50,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     }
 
     setError(null)
-    const uid = user.uid
+    const uid = String(user.userId)
     const unsubscribe = onSnapshot(
       settingsDoc(uid, PREFERENCES_DOC_ID),
       (snapshot) => {
@@ -78,7 +78,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const updateSettings = useCallback(
     (patch: SettingsPatch) => {
       if (!user) return
-      setDoc(settingsDoc(user.uid, PREFERENCES_DOC_ID), settingsToFirestore(patch), {
+      setDoc(settingsDoc(String(user.userId), PREFERENCES_DOC_ID), settingsToFirestore(patch), {
         merge: true,
       }).catch(() => {
         toast.error("設定を保存できませんでした。")

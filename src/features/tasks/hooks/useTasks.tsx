@@ -76,7 +76,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const [loadedUid, setLoadedUid] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const isLoading = user !== null && loadedUid !== user.uid && error === null
+  const isLoading = user !== null && loadedUid !== String(user.userId) && error === null
 
   useEffect(() => {
     if (!user) {
@@ -87,7 +87,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     }
 
     setError(null)
-    const uid = user.uid
+    const uid = String(user.userId)
     const tasksQuery = query(tasksCollection(uid), orderBy("createdAt", "desc"))
     const unsubscribe = onSnapshot(
       tasksQuery,
@@ -111,7 +111,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const addTask = useCallback(
     (input: NewTaskInput) => {
       if (!user) return
-      addDoc(tasksCollection(user.uid), taskToCreatePayload(input)).catch(() => {
+      addDoc(tasksCollection(String(user.userId)), taskToCreatePayload(input)).catch(() => {
         toast.error("タスクを追加できませんでした。")
       })
     },
@@ -139,7 +139,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       if (!user) return
       const now = new Date()
       const batch = writeBatch(db)
-      batch.update(taskDoc(user.uid, target.id), taskToUpdatePayload(patch))
+      batch.update(taskDoc(String(user.userId), target.id), taskToUpdatePayload(patch))
 
       const becomesDone = patch.status === "done" && target.status !== "done"
       const rule = patch.recurrence === undefined ? target.recurrence : patch.recurrence
@@ -148,7 +148,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         const merged: Task = { ...target, ...patch }
         const next = buildNextOccurrence(merged, rule, now)
         if (next.dueDate && !hasNextOccurrence(merged, rule, next.dueDate)) {
-          batch.set(doc(tasksCollection(user.uid)), taskToCreatePayload(next))
+          batch.set(doc(tasksCollection(String(user.userId))), taskToCreatePayload(next))
           createdNextDueDate = next.dueDate
         }
       }
@@ -175,7 +175,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
         writeTaskPatch(target, patch)
         return
       }
-      updateDoc(taskDoc(user.uid, id), taskToUpdatePayload(patch)).catch(() => {
+      updateDoc(taskDoc(String(user.userId), id), taskToUpdatePayload(patch)).catch(() => {
         toast.error("タスクを更新できませんでした。")
       })
     },
@@ -185,7 +185,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const removeTask = useCallback(
     (id: string) => {
       if (!user) return
-      deleteDoc(taskDoc(user.uid, id)).catch(() => {
+      deleteDoc(taskDoc(String(user.userId), id)).catch(() => {
         toast.error("タスクを削除できませんでした。")
       })
     },
@@ -195,7 +195,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
   const restoreTask = useCallback(
     (task: Task) => {
       if (!user) return
-      setDoc(taskDoc(user.uid, task.id), taskToFirestore(task)).catch(() => {
+      setDoc(taskDoc(String(user.userId), task.id), taskToFirestore(task)).catch(() => {
         toast.error("タスクを元に戻せませんでした。")
       })
     },
@@ -234,19 +234,19 @@ export function TasksProvider({ children }: { children: ReactNode }) {
 
       if (hasRunningLog(target)) {
         batch.update(
-          taskDoc(user.uid, id),
+          taskDoc(String(user.userId), id),
           taskToUpdatePayload({ timerLogs: stopLogs(target.timerLogs) }),
         )
       } else {
         const runningTask = data.find((task) => task.id !== id && hasRunningLog(task))
         if (runningTask) {
           batch.update(
-            taskDoc(user.uid, runningTask.id),
+            taskDoc(String(user.userId), runningTask.id),
             taskToUpdatePayload({ timerLogs: stopLogs(runningTask.timerLogs) }),
           )
         }
         batch.update(
-          taskDoc(user.uid, id),
+          taskDoc(String(user.userId), id),
           taskToUpdatePayload({
             timerLogs: [...target.timerLogs, { startedAt: now, endedAt: null, durationMs: null }],
           }),
@@ -268,7 +268,7 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       const batch = writeBatch(db)
       for (const task of affected) {
         batch.update(
-          taskDoc(user.uid, task.id),
+          taskDoc(String(user.userId), task.id),
           taskToUpdatePayload({ tags: task.tags.filter((id) => id !== tagId) }),
         )
       }

@@ -37,7 +37,7 @@ export function TagsProvider({ children }: { children: ReactNode }) {
   const [loadedUid, setLoadedUid] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const isLoading = user !== null && loadedUid !== user.uid && error === null
+  const isLoading = user !== null && loadedUid !== String(user.userId) && error === null
   // Tag 型には持たせない作成日時を、Undo のために覚えておく
   const createdAtRef = useRef(new Map<string, Timestamp>())
 
@@ -50,7 +50,7 @@ export function TagsProvider({ children }: { children: ReactNode }) {
     }
 
     setError(null)
-    const uid = user.uid
+    const uid = String(user.userId)
     const unsubscribe = onSnapshot(
       tagsCollection(uid),
       (snapshot) => {
@@ -84,7 +84,7 @@ export function TagsProvider({ children }: { children: ReactNode }) {
   const addTag = useCallback(
     (name: string): string | null => {
       if (!user) return null
-      const ref = doc(tagsCollection(user.uid))
+      const ref = doc(tagsCollection(String(user.userId)))
       setDoc(ref, { name, color: null, createdAt: Timestamp.now() }).catch(() => {
         toast.error("タグを追加できませんでした。")
       })
@@ -96,7 +96,7 @@ export function TagsProvider({ children }: { children: ReactNode }) {
   const removeTag = useCallback(
     (id: string) => {
       if (!user) return
-      deleteDoc(tagDoc(user.uid, id)).catch(() => {
+      deleteDoc(tagDoc(String(user.userId), id)).catch(() => {
         toast.error("タグを削除できませんでした。")
       })
     },
@@ -106,7 +106,7 @@ export function TagsProvider({ children }: { children: ReactNode }) {
   const restoreTag = useCallback(
     (tag: Tag) => {
       if (!user) return
-      setDoc(tagDoc(user.uid, tag.id), {
+      setDoc(tagDoc(String(user.userId), tag.id), {
         name: tag.name,
         color: tag.color,
         createdAt: createdAtRef.current.get(tag.id) ?? Timestamp.now(),

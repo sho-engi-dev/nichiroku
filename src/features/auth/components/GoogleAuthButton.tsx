@@ -1,3 +1,7 @@
+import { useEffect } from "react"
+
+import { preloadGoogleSignIn } from "@/features/auth/lib/googleSignIn"
+
 type GoogleAuthButtonProps = {
   label: string
   onClick: () => void | Promise<void>
@@ -5,6 +9,12 @@ type GoogleAuthButtonProps = {
 }
 
 export function GoogleAuthButton({ label, onClick, disabled = false }: GoogleAuthButtonProps) {
+  useEffect(() => {
+    preloadGoogleSignIn().catch(() => {
+      // 失敗してもクリック時に再試行する
+    })
+  }, [])
+
   return (
     <button
       type="button"

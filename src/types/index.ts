@@ -131,3 +131,13 @@ export type AsyncState<T> = {
   isLoading: boolean
   error: string | null
 }
+
+export type AuthUser = {
+  userId: number
+  userName: string
+  email: string
+  hasPassword: boolean
+  timeZone: string
+  colorTheme: "light" | "dark"
+  weekStartDay: "monday" | "sunday"
+}

@@ -14,6 +14,7 @@ import { DashboardPage } from "@/pages/DashboardPage"
 import { LoginPage } from "@/pages/LoginPage"
 import { ReportDetailPage } from "@/pages/ReportDetailPage"
 import { ReportsPage } from "@/pages/ReportsPage"
+import { ResetPasswordConfirmPage } from "@/pages/ResetPasswordConfirmPage"
 import { ResetPasswordPage } from "@/pages/ResetPasswordPage"
 import { SettingsPage } from "@/pages/SettingsPage"
 import { SignupPage } from "@/pages/SignupPage"
@@ -32,6 +33,7 @@ function App() {
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/signup" element={<SignupPage />} />
                   <Route path="/reset-password" element={<ResetPasswordPage />} />
+                  <Route path="/reset-password/confirm" element={<ResetPasswordConfirmPage />} />
 
                   <Route element={<PrivateRoute />}>
                     <Route element={<AppLayout />}>

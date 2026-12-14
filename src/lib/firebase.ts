@@ -1,5 +1,4 @@
 import { initializeApp } from "firebase/app"
-import { getAuth } from "firebase/auth"
 import {
   initializeFirestore,
   persistentLocalCache,
@@ -16,7 +15,6 @@ const firebaseConfig = {
 }
 
 export const app = initializeApp(firebaseConfig)
-export const auth = getAuth(app)
 // 端末にキャッシュを持ち、オフラインでも表示・入力できる（復帰時に自動で同期）
 export const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),

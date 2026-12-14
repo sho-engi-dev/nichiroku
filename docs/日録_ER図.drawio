@@ -1,0 +1,1105 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="nichiroku-er" name="ER図">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1654" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="日録 ER図（2026-11-01 版）" style="text;html=1;align=left;verticalAlign=middle;fontSize=18;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="300" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="notes" value="&lt;b&gt;決めごと&lt;/b&gt;&lt;br&gt;・日時は UTC で保存し、表示するときに利用者のタイムゾーンへ直す&lt;br&gt;・task_tags 以外のすべてのテーブルに created_at（作成した日時）と updated_at（最後に更新した日時）を持つ&lt;br&gt;・主キーは id ではなく user_id・task_id のように、何の id かが名前で分かるようにする。外部キーも同じ名前で持つ&lt;br&gt;・カラム名は、それだけを見て何のことか分かるようにする（title ではなく task_title、name ではなく tag_name、time ではなく reminder_send_time）&lt;br&gt;・削除は物理削除。親を消したら子も一緒に消す&lt;br&gt;・サブタスクは parent_task_id が入ったタスク。入れ子は1段まで。一覧や集計では親だけを数える&lt;br&gt;・繰り返しタスクは、完了のたびに次回分を新しい行として作る。各回は repeat_group_id（最初の回の task_id を共有する番号。外部キーにはしない）でつなぎ、習慣の記録はこれでたどる。どの回を消してもほかの回に影響しない。毎週は期限と同じ曜日に繰り返す。繰り返すタスクには due_date が必要&lt;br&gt;・タスクの完了は completed_at の有無で表す。task_status は未完了のときの進み具合（未着手・進行中）だけを持つ&lt;br&gt;・日報の「やったこと」は、その日に完了したタスクを tasks から取り出して表示する。コピーは持たない&lt;br&gt;・日報の本文は reports.report_body に JSON で持つ。キーは heading_id。見出しをやめても行は消さないので、過去の本文の見出し名は引ける&lt;br&gt;・日報の下書きか提出済みかは submitted_at の有無で表す&lt;br&gt;・ほかから参照されず、組み合わせで1行が決まるテーブル（reminders・task_tags）は連番の id を持たず、組み合わせを主キーにする&lt;br&gt;・見出しをやめるときは行を消さず is_heading_active を false にする&lt;br&gt;・NULL 可は、空であることに意味がある列だけ（未完了・下書き・計測中・期限なし・サブタスクではない など）。それ以外の列はすべて NOT NULL" style="text;html=1;align=left;verticalAlign=top;spacing=8;fontSize=11;whiteSpace=wrap;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="90" width="600" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders" value="reminders（通知）" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="40" y="457" width="770" height="238" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-header" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reminders">
+          <mxGeometry y="30" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-header-c0" value="カラム名" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="reminders-header">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-header-c1" value="型" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="reminders-header">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-header-cnull" value="NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="reminders-header"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reminders-header-c2" value="キー" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="reminders-header">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-header-c3" value="コメント" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="reminders-header">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-user_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reminders">
+          <mxGeometry y="56" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-user_id-c0" value="user_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-user_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-user_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-user_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-user_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-user_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reminders-user_id-c2" value="PK, FK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-user_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-user_id-c3" value="通知を受け取るユーザー" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reminders-user_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_kind" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reminders">
+          <mxGeometry y="82" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_kind-c0" value="reminder_kind" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-reminder_kind">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_kind-c1" value="ENUM" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-reminder_kind">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_kind-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-reminder_kind"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reminders-reminder_kind-c2" value="PK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-reminder_kind">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_kind-c3" value="通知の種類（日報・期限・習慣）" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reminders-reminder_kind">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-is_reminder_enabled" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reminders">
+          <mxGeometry y="108" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-is_reminder_enabled-c0" value="is_reminder_enabled" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-is_reminder_enabled">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-is_reminder_enabled-c1" value="BOOLEAN" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-is_reminder_enabled">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-is_reminder_enabled-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-is_reminder_enabled"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reminders-is_reminder_enabled-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-is_reminder_enabled">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-is_reminder_enabled-c3" value="この通知を送るかどうか" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reminders-is_reminder_enabled">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_send_time" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reminders">
+          <mxGeometry y="134" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_send_time-c0" value="reminder_send_time" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-reminder_send_time">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_send_time-c1" value="TIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-reminder_send_time">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_send_time-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-reminder_send_time"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reminders-reminder_send_time-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-reminder_send_time">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_send_time-c3" value="通知を送る時刻。習慣の声かけは空" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reminders-reminder_send_time">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_last_sent_date" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reminders">
+          <mxGeometry y="160" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_last_sent_date-c0" value="reminder_last_sent_date" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-reminder_last_sent_date">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_last_sent_date-c1" value="DATE" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-reminder_last_sent_date">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_last_sent_date-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-reminder_last_sent_date"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reminders-reminder_last_sent_date-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-reminder_last_sent_date">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-reminder_last_sent_date-c3" value="通知を最後に送った日。同じ日に二度送らないための記録" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reminders-reminder_last_sent_date">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-created_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reminders">
+          <mxGeometry y="186" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-created_at-c0" value="created_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-created_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-created_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-created_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-created_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-created_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reminders-created_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-created_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-created_at-c3" value="作成した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reminders-created_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-updated_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reminders">
+          <mxGeometry y="212" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-updated_at-c0" value="updated_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-updated_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-updated_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-updated_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-updated_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-updated_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reminders-updated_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reminders-updated_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reminders-updated_at-c3" value="最後に更新した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reminders-updated_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users" value="users（ユーザー）" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="890" y="418" width="770" height="316" as="geometry" />
+        </mxCell>
+        <mxCell id="users-header" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="users">
+          <mxGeometry y="30" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-header-c0" value="カラム名" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="users-header">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-header-c1" value="型" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="users-header">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-header-cnull" value="NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="users-header"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="users-header-c2" value="キー" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="users-header">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-header-c3" value="コメント" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="users-header">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-user_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="users">
+          <mxGeometry y="56" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-user_id-c0" value="user_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-user_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-user_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-user_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-user_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-user_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="users-user_id-c2" value="PK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-user_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-user_id-c3" value="ユーザーの識別番号" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="users-user_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-user_name" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="users">
+          <mxGeometry y="82" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-user_name-c0" value="user_name" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-user_name">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-user_name-c1" value="VARCHAR(100)" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-user_name">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-user_name-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-user_name"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="users-user_name-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-user_name">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-user_name-c3" value="画面に表示する名前" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="users-user_name">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-email" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="users">
+          <mxGeometry y="108" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-email-c0" value="email" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-email">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-email-c1" value="VARCHAR(255)" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-email">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-email-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-email"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="users-email-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-email">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-email-c3" value="ログインに使うメールアドレス" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="users-email">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-password_hash" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="users">
+          <mxGeometry y="134" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-password_hash-c0" value="password_hash" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-password_hash">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-password_hash-c1" value="VARCHAR(255)" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-password_hash">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-password_hash-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-password_hash"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="users-password_hash-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-password_hash">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-password_hash-c3" value="パスワードをハッシュ化したもの。Google だけなら空" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="users-password_hash">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-google_sub" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="users">
+          <mxGeometry y="160" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-google_sub-c0" value="google_sub" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-google_sub">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-google_sub-c1" value="VARCHAR(255)" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-google_sub">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-google_sub-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-google_sub"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="users-google_sub-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-google_sub">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-google_sub-c3" value="Google アカウントの識別子" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="users-google_sub">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-time_zone" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="users">
+          <mxGeometry y="186" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-time_zone-c0" value="time_zone" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-time_zone">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-time_zone-c1" value="VARCHAR(64)" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-time_zone">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-time_zone-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-time_zone"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="users-time_zone-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-time_zone">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-time_zone-c3" value="利用者のタイムゾーン" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="users-time_zone">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-color_theme" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="users">
+          <mxGeometry y="212" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-color_theme-c0" value="color_theme" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-color_theme">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-color_theme-c1" value="ENUM" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-color_theme">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-color_theme-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-color_theme"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="users-color_theme-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-color_theme">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-color_theme-c3" value="画面の配色（ライト・ダーク）" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="users-color_theme">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-week_start_day" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="users">
+          <mxGeometry y="238" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-week_start_day-c0" value="week_start_day" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-week_start_day">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-week_start_day-c1" value="ENUM" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-week_start_day">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-week_start_day-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-week_start_day"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="users-week_start_day-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-week_start_day">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-week_start_day-c3" value="週の始まりの曜日" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="users-week_start_day">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-created_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="users">
+          <mxGeometry y="264" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-created_at-c0" value="created_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-created_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-created_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-created_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-created_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-created_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="users-created_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-created_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-created_at-c3" value="登録した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="users-created_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-updated_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="users">
+          <mxGeometry y="290" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-updated_at-c0" value="updated_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-updated_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-updated_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-updated_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-updated_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-updated_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="users-updated_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="users-updated_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="users-updated_at-c3" value="最後に更新した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="users-updated_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags" value="tags（タグ）" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="1740" y="40" width="770" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-header" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tags">
+          <mxGeometry y="30" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-header-c0" value="カラム名" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="tags-header">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-header-c1" value="型" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="tags-header">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-header-cnull" value="NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="tags-header"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tags-header-c2" value="キー" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="tags-header">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-header-c3" value="コメント" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="tags-header">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tags">
+          <mxGeometry y="56" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_id-c0" value="tag_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-tag_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-tag_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-tag_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tags-tag_id-c2" value="PK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-tag_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_id-c3" value="タグの識別番号" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tags-tag_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-user_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tags">
+          <mxGeometry y="82" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-user_id-c0" value="user_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-user_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-user_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-user_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-user_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-user_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tags-user_id-c2" value="FK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-user_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-user_id-c3" value="タグの持ち主" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tags-user_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_name" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tags">
+          <mxGeometry y="108" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_name-c0" value="tag_name" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-tag_name">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_name-c1" value="VARCHAR(50)" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-tag_name">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_name-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-tag_name"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tags-tag_name-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-tag_name">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_name-c3" value="タグの名前" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tags-tag_name">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_color" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tags">
+          <mxGeometry y="134" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_color-c0" value="tag_color" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-tag_color">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_color-c1" value="VARCHAR(20)" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-tag_color">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_color-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-tag_color"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tags-tag_color-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-tag_color">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-tag_color-c3" value="タグの表示色" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tags-tag_color">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-created_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tags">
+          <mxGeometry y="160" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-created_at-c0" value="created_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-created_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-created_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-created_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-created_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-created_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tags-created_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-created_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-created_at-c3" value="作成した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tags-created_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-updated_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tags">
+          <mxGeometry y="186" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-updated_at-c0" value="updated_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-updated_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-updated_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-updated_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-updated_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-updated_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tags-updated_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tags-updated_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tags-updated_at-c3" value="最後に更新した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tags-updated_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks" value="tasks（タスク）" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="1740" y="266" width="770" height="446" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-header" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="30" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-header-c0" value="カラム名" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="tasks-header">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-header-c1" value="型" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="tasks-header">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-header-cnull" value="NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="tasks-header"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-header-c2" value="キー" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="tasks-header">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-header-c3" value="コメント" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="tasks-header">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="56" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_id-c0" value="task_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-task_id-c2" value="PK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_id-c3" value="タスクの識別番号" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-task_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-user_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="82" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-user_id-c0" value="user_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-user_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-user_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-user_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-user_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-user_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-user_id-c2" value="FK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-user_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-user_id-c3" value="タスクの持ち主" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-user_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-parent_task_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="108" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-parent_task_id-c0" value="parent_task_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-parent_task_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-parent_task_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-parent_task_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-parent_task_id-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-parent_task_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-parent_task_id-c2" value="FK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-parent_task_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-parent_task_id-c3" value="親タスク。サブタスクのときだけ入る" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-parent_task_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-repeat_group_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="134" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-repeat_group_id-c0" value="repeat_group_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-repeat_group_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-repeat_group_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-repeat_group_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-repeat_group_id-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-repeat_group_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-repeat_group_id-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-repeat_group_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-repeat_group_id-c3" value="繰り返しの回に共通の番号。最初の回の task_id を使う" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-repeat_group_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_title" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="160" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_title-c0" value="task_title" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_title">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_title-c1" value="VARCHAR(255)" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_title">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_title-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_title"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-task_title-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_title">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_title-c3" value="タスクの名前" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-task_title">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_memo" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="186" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_memo-c0" value="task_memo" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_memo">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_memo-c1" value="TEXT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_memo">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_memo-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_memo"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-task_memo-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_memo">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_memo-c3" value="タスクのメモ" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-task_memo">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_status" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="212" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_status-c0" value="task_status" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_status">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_status-c1" value="ENUM" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_status">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_status-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_status"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-task_status-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_status">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_status-c3" value="進み具合（未着手・進行中）。完了は completed_at で表す" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-task_status">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-due_date" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="238" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-due_date-c0" value="due_date" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-due_date">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-due_date-c1" value="DATE" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-due_date">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-due_date-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-due_date"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-due_date-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-due_date">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-due_date-c3" value="期限の日付。空なら期限なし" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-due_date">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_priority" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="264" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_priority-c0" value="task_priority" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_priority">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_priority-c1" value="ENUM" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_priority">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_priority-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_priority"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-task_priority-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-task_priority">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-task_priority-c3" value="優先度（高・中・低）" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-task_priority">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-repeat_frequency" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="290" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-repeat_frequency-c0" value="repeat_frequency" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-repeat_frequency">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-repeat_frequency-c1" value="ENUM" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-repeat_frequency">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-repeat_frequency-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-repeat_frequency"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-repeat_frequency-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-repeat_frequency">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-repeat_frequency-c3" value="繰り返しの頻度（毎日・毎週・毎月）。空なら繰り返さない" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-repeat_frequency">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-completed_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="316" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-completed_at-c0" value="completed_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-completed_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-completed_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-completed_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-completed_at-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-completed_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-completed_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-completed_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-completed_at-c3" value="完了にした日時。空なら未完了" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-completed_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-is_excluded_from_report" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="342" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-is_excluded_from_report-c0" value="is_excluded_from_report" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-is_excluded_from_report">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-is_excluded_from_report-c1" value="BOOLEAN" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-is_excluded_from_report">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-is_excluded_from_report-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-is_excluded_from_report"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-is_excluded_from_report-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-is_excluded_from_report">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-is_excluded_from_report-c3" value="日報に載せないか。チェックを外した完了タスクで真" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-is_excluded_from_report">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-subtask_position" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="368" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-subtask_position-c0" value="subtask_position" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-subtask_position">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-subtask_position-c1" value="INT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-subtask_position">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-subtask_position-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-subtask_position"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-subtask_position-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-subtask_position">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-subtask_position-c3" value="親の中での並び順。サブタスクのときだけ使う" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-subtask_position">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-created_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="394" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-created_at-c0" value="created_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-created_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-created_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-created_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-created_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-created_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-created_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-created_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-created_at-c3" value="作成した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-created_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-updated_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="tasks">
+          <mxGeometry y="420" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-updated_at-c0" value="updated_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-updated_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-updated_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-updated_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-updated_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-updated_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="tasks-updated_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="tasks-updated_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="tasks-updated_at-c3" value="最後に更新した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="tasks-updated_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports" value="reports（日報）" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="1740" y="760" width="770" height="238" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-header" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reports">
+          <mxGeometry y="30" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-header-c0" value="カラム名" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="reports-header">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-header-c1" value="型" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="reports-header">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-header-cnull" value="NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="reports-header"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reports-header-c2" value="キー" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="reports-header">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-header-c3" value="コメント" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="reports-header">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reports">
+          <mxGeometry y="56" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_id-c0" value="report_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-report_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-report_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-report_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reports-report_id-c2" value="PK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-report_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_id-c3" value="日報の識別番号" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reports-report_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-user_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reports">
+          <mxGeometry y="82" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-user_id-c0" value="user_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-user_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-user_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-user_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-user_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-user_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reports-user_id-c2" value="FK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-user_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-user_id-c3" value="日報を書いた人" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reports-user_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_date" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reports">
+          <mxGeometry y="108" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_date-c0" value="report_date" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-report_date">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_date-c1" value="DATE" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-report_date">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_date-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-report_date"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reports-report_date-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-report_date">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_date-c3" value="日報の対象日" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reports-report_date">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_body" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reports">
+          <mxGeometry y="134" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_body-c0" value="report_body" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-report_body">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_body-c1" value="JSON" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-report_body">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_body-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-report_body"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reports-report_body-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-report_body">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-report_body-c3" value="見出しごとの本文。キーは heading_id、値は本文" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reports-report_body">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-submitted_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reports">
+          <mxGeometry y="160" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-submitted_at-c0" value="submitted_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-submitted_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-submitted_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-submitted_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-submitted_at-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-submitted_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reports-submitted_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-submitted_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-submitted_at-c3" value="日報を提出した日時。空なら下書き" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reports-submitted_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-created_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reports">
+          <mxGeometry y="186" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-created_at-c0" value="created_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-created_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-created_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-created_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-created_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-created_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reports-created_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-created_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-created_at-c3" value="作成した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reports-created_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-updated_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="reports">
+          <mxGeometry y="212" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-updated_at-c0" value="updated_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-updated_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-updated_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-updated_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-updated_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-updated_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="reports-updated_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="reports-updated_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="reports-updated_at-c3" value="最後に更新した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="reports-updated_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings" value="report_headings（日報の見出し）" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="1740" y="1040" width="770" height="264" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-header" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="report_headings">
+          <mxGeometry y="30" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-header-c0" value="カラム名" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="report_headings-header">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-header-c1" value="型" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="report_headings-header">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-header-cnull" value="NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="report_headings-header"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="report_headings-header-c2" value="キー" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="report_headings-header">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-header-c3" value="コメント" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="report_headings-header">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="report_headings">
+          <mxGeometry y="56" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_id-c0" value="heading_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="report_headings-heading_id-c2" value="PK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_id-c3" value="見出しの識別番号" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="report_headings-heading_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-user_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="report_headings">
+          <mxGeometry y="82" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-user_id-c0" value="user_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-user_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-user_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-user_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-user_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-user_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="report_headings-user_id-c2" value="FK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-user_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-user_id-c3" value="見出しの持ち主" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="report_headings-user_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_kind" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="report_headings">
+          <mxGeometry y="108" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_kind-c0" value="heading_kind" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_kind">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_kind-c1" value="ENUM" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_kind">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_kind-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_kind"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="report_headings-heading_kind-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_kind">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_kind-c3" value="見出しの種類（やったこと・明日やること・所感・自由）" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="report_headings-heading_kind">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_label" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="report_headings">
+          <mxGeometry y="134" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_label-c0" value="heading_label" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_label">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_label-c1" value="VARCHAR(100)" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_label">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_label-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_label"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="report_headings-heading_label-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_label">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_label-c3" value="見出しの名前" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="report_headings-heading_label">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_position" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="report_headings">
+          <mxGeometry y="160" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_position-c0" value="heading_position" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_position">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_position-c1" value="INT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_position">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_position-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_position"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="report_headings-heading_position-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-heading_position">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-heading_position-c3" value="見出しの並び順" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="report_headings-heading_position">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-is_heading_active" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="report_headings">
+          <mxGeometry y="186" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-is_heading_active-c0" value="is_heading_active" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-is_heading_active">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-is_heading_active-c1" value="BOOLEAN" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-is_heading_active">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-is_heading_active-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-is_heading_active"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="report_headings-is_heading_active-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-is_heading_active">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-is_heading_active-c3" value="いま使っているか。やめても過去の日報には残る" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="report_headings-is_heading_active">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-created_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="report_headings">
+          <mxGeometry y="212" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-created_at-c0" value="created_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-created_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-created_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-created_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-created_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-created_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="report_headings-created_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-created_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-created_at-c3" value="作成した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="report_headings-created_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-updated_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="report_headings">
+          <mxGeometry y="238" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-updated_at-c0" value="updated_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-updated_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-updated_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-updated_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-updated_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-updated_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="report_headings-updated_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="report_headings-updated_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="report_headings-updated_at-c3" value="最後に更新した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="report_headings-updated_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags" value="task_tags（タスクタグ）" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="2590" y="40" width="770" height="108" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-header" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="task_tags">
+          <mxGeometry y="30" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-header-c0" value="カラム名" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="task_tags-header">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-header-c1" value="型" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="task_tags-header">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-header-cnull" value="NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="task_tags-header"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="task_tags-header-c2" value="キー" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="task_tags-header">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-header-c3" value="コメント" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="task_tags-header">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-task_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="task_tags">
+          <mxGeometry y="56" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-task_id-c0" value="task_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="task_tags-task_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-task_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="task_tags-task_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-task_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="task_tags-task_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="task_tags-task_id-c2" value="PK, FK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="task_tags-task_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-task_id-c3" value="タグを付けたタスク" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="task_tags-task_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-tag_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="task_tags">
+          <mxGeometry y="82" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-tag_id-c0" value="tag_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="task_tags-tag_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-tag_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="task_tags-tag_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-tag_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="task_tags-tag_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="task_tags-tag_id-c2" value="PK, FK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="task_tags-tag_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="task_tags-tag_id-c3" value="付けたタグ" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="task_tags-tag_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs" value="work_logs（作業ログ）" style="shape=table;startSize=30;container=1;collapsible=1;childLayout=tableLayout;fixedRows=1;rowLines=0;fontStyle=1;align=center;resizeLast=1;html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="2590" y="188" width="770" height="212" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-header" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="work_logs">
+          <mxGeometry y="30" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-header-c0" value="カラム名" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="work_logs-header">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-header-c1" value="型" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="work_logs-header">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-header-cnull" value="NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="work_logs-header"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="work_logs-header-c2" value="キー" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="work_logs-header">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-header-c3" value="コメント" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=#f5f5f5;fontStyle=1;" vertex="1" parent="work_logs-header">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_log_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="work_logs">
+          <mxGeometry y="56" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_log_id-c0" value="work_log_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-work_log_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_log_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-work_log_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_log_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-work_log_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="work_logs-work_log_id-c2" value="PK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-work_log_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_log_id-c3" value="作業ログの識別番号" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="work_logs-work_log_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-task_id" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="work_logs">
+          <mxGeometry y="82" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-task_id-c0" value="task_id" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-task_id">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-task_id-c1" value="BIGINT" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-task_id">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-task_id-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-task_id"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="work_logs-task_id-c2" value="FK" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-task_id">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-task_id-c3" value="作業したタスク" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="work_logs-task_id">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_started_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="work_logs">
+          <mxGeometry y="108" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_started_at-c0" value="work_started_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-work_started_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_started_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-work_started_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_started_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-work_started_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="work_logs-work_started_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-work_started_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_started_at-c3" value="作業を始めた日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="work_logs-work_started_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_ended_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="work_logs">
+          <mxGeometry y="134" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_ended_at-c0" value="work_ended_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-work_ended_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_ended_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-work_ended_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_ended_at-cnull" value="NULL 可" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-work_ended_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="work_logs-work_ended_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-work_ended_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-work_ended_at-c3" value="作業を終えた日時。空なら計測中" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="work_logs-work_ended_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-created_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="work_logs">
+          <mxGeometry y="160" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-created_at-c0" value="created_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-created_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-created_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-created_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-created_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-created_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="work_logs-created_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-created_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-created_at-c3" value="作成した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="work_logs-created_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-updated_at" value="" style="shape=tableRow;horizontal=0;startSize=0;swimlaneHead=0;swimlaneBody=0;fillColor=none;collapsible=0;dropTarget=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;top=0;left=0;right=0;bottom=1;" vertex="1" parent="work_logs">
+          <mxGeometry y="186" width="770" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-updated_at-c0" value="updated_at" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-updated_at">
+          <mxGeometry x="0" width="170" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-updated_at-c1" value="DATETIME" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-updated_at">
+          <mxGeometry x="170" width="120" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-updated_at-cnull" value="NOT NULL" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-updated_at"><mxGeometry x="290" width="90" height="26" as="geometry" /></mxCell><mxCell id="work_logs-updated_at-c2" value="" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=center;spacingLeft=6;spacingRight=4;fontSize=11;right=1;fillColor=none;" vertex="1" parent="work_logs-updated_at">
+          <mxGeometry x="380" width="60" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="work_logs-updated_at-c3" value="最後に更新した日時" style="shape=partialRectangle;connectable=0;top=0;left=0;bottom=0;editable=1;overflow=hidden;html=1;whiteSpace=wrap;align=left;spacingLeft=6;spacingRight=4;fontSize=11;right=0;fillColor=none;" vertex="1" parent="work_logs-updated_at">
+          <mxGeometry x="440" width="330" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-1" style="edgeStyle=entityRelationEdgeStyle;fontSize=12;html=1;rounded=0;startArrow=ERmandOne;endArrow=ERzeroToMany;endFill=1;" edge="1" parent="1" source="users-user_id" target="reminders-user_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-2" style="edgeStyle=entityRelationEdgeStyle;fontSize=12;html=1;rounded=0;startArrow=ERmandOne;endArrow=ERzeroToMany;endFill=1;" edge="1" parent="1" source="users-user_id" target="tags-user_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-3" style="edgeStyle=entityRelationEdgeStyle;fontSize=12;html=1;rounded=0;startArrow=ERmandOne;endArrow=ERzeroToMany;endFill=1;" edge="1" parent="1" source="users-user_id" target="tasks-user_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-4" style="edgeStyle=entityRelationEdgeStyle;fontSize=12;html=1;rounded=0;startArrow=ERmandOne;endArrow=ERzeroToMany;endFill=1;" edge="1" parent="1" source="users-user_id" target="reports-user_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-5" style="edgeStyle=entityRelationEdgeStyle;fontSize=12;html=1;rounded=0;startArrow=ERmandOne;endArrow=ERzeroToMany;endFill=1;" edge="1" parent="1" source="users-user_id" target="report_headings-user_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-6" style="edgeStyle=entityRelationEdgeStyle;fontSize=12;html=1;rounded=0;startArrow=ERzeroToOne;startFill=1;endArrow=ERzeroToMany;endFill=1;" edge="1" parent="1" source="tasks-task_id" target="tasks-parent_task_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-7" style="edgeStyle=entityRelationEdgeStyle;fontSize=12;html=1;rounded=0;startArrow=ERmandOne;endArrow=ERzeroToMany;endFill=1;" edge="1" parent="1" source="tasks-task_id" target="task_tags-task_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-8" style="edgeStyle=entityRelationEdgeStyle;fontSize=12;html=1;rounded=0;startArrow=ERmandOne;endArrow=ERzeroToMany;endFill=1;" edge="1" parent="1" source="tags-tag_id" target="task_tags-tag_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rel-9" style="edgeStyle=entityRelationEdgeStyle;fontSize=12;html=1;rounded=0;startArrow=ERmandOne;endArrow=ERzeroToMany;endFill=1;" edge="1" parent="1" source="tasks-task_id" target="work_logs-task_id">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ref-1" value="report_body の JSON のキーとして参照" style="edgeStyle=entityRelationEdgeStyle;html=1;rounded=0;dashed=1;endArrow=open;endFill=0;fontSize=11;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="report_headings-heading_id" target="reports-report_body">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

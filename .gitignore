@@ -29,6 +29,10 @@ functions/lib
 .claude/settings.local.json
 .firebase/
 
+# Python（backend）
+__pycache__/
+.venv/
+
 # Claude Code 用の設定・指示（リポジトリには含めない）
 CLAUDE.md
 .claude/
